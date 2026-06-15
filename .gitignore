@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.venv
+env/
+venv/
+
+# Project Specific Logs and Audit Trails
+logs/
+*.jsonl
+*.ndjson
+*.log
+
+# OS specific
+.DS_Store
+Thumbs.db

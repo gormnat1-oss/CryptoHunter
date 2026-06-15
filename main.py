@@ -183,10 +183,9 @@ def main() -> int:
 
     # Append the final report entry to the audit log
     with open(audit_log_path, "a", encoding="utf-8") as fh:
-        import json as _json
-        fh.write(_json.dumps({"event_type": "report_generated", "report_id": report.report_id,
-                               "overall_severity": report.overall_severity.value,
-                               "finding_count": len(report.findings)}, default=str) + "\n")
+        fh.write(json.dumps({"event_type": "report_generated", "report_id": report.report_id,
+                              "overall_severity": report.overall_severity.value,
+                              "finding_count": len(report.findings)}, default=str) + "\n")
 
     # ── Print summary ─────────────────────────────────────────────────────────
     _print_summary(report, elapsed)

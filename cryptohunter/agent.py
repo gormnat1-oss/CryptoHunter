@@ -425,18 +425,27 @@ class CryptoHunterAgent:
 
             # ── Build self-correction prompt ────────────────────────────────────
             error_class = "unknown"
+            stderr_output = _extract_section(result_str, "STDERR:")
+
             if tool_name == "run_volatility_plugin":
                 # Reconstruct a minimal ToolResult-like object to classify the error
                 class _FakeResult:
                     stdout = result_str
-                    stderr = _extract_section(result_str, "STDERR:")
+                    stderr = stderr_output
                 error_class = classify_volatility_error(_FakeResult()) or "unknown"
+
+            # Heuristic for generic timeouts if not caught by tool-specific classifiers
+            if (
+                "timeout" in stderr_output.lower()
+                or "deadline" in stderr_output.lower()
+            ):
+                error_class = "timeout"
 
             correction_prompt = CORRECTION_USER_TEMPLATE.format(
                 tool_name=tool_name,
                 original_input=json.dumps(current_input, indent=2),
                 exit_code=_extract_field(result_str, "EXIT_CODE:"),
-                stderr=_extract_section(result_str, "STDERR:")[:600],
+                stderr=stderr_output[:600],
                 error_class=error_class,
             )
 
